@@ -1,4 +1,3 @@
-//importing! 
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
 
@@ -10,143 +9,176 @@ import CasesPage from "./componets/pages/CasesPage";
 import CaseDetailsPage from "./componets/pages/CaseDetailsPage";
 import AboutPage from "./componets/pages/AboutPage";
 
-import CaseForm from "./componets/cases/CaseForm";
-import CaseTable from "./componets/cases/CaseTable";
-
-import { seedCases } from "./componets/data/seedCases";
-
 import "./App.css";
-//local storage name
-const STORAGE_KEY = "break-case-cases";
 
-//checking storage
-function loadCases() {
-    try {
-        //grabs saved cases
-        const savedCases =
-            localStorage.getItem(STORAGE_KEY);
-
-        //uses saved causes, if none, then seed data.
-        return savedCases
-            ? JSON.parse(savedCases)
-            : seedCases;
-
-    } catch (error) {
-        //load error
-        console.error(
-            "loading failed",
-            error
-        );
-        return seedCases;
-    }
-}
+const API_URL = "http://localhost:8080/api/cases";
 
 export default function App() {
+    const [cases, setCases] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    //all cases in useState
-    const [cases, setCases] =
-        useState(loadCases);
-
-    //case array change
     useEffect(() => {
-        //saves cases
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(cases)
-        );
-    }, [cases]);
+        async function loadCases() {
+            try {
+                const response = await fetch(API_URL);
 
-    //adding new
-    function addCase(newCase) {
-        setCases((currentCases) => [
-            {
-                ...newCase,
+                if (!response.ok) {
+                    throw new Error("Cases could not be loaded.");
+                }
 
-                //using something I found to generate a random id for new cases, so if you delete you dont get a duplicate case id
-                id: crypto.randomUUID()
-            },
-            ...currentCases
-        ]);
+                const caseData = await response.json();
+                setCases(caseData);
+            } catch (error) {
+                setError(error.message);
+            } finally {
+                setIsLoading(false);
+            }
+        }
+
+        loadCases();
+    }, []);
+
+    async function addCase(newCase) {
+        try {
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(newCase)
+            });
+
+            if (!response.ok) {
+                throw new Error("Case could not be added.");
+            }
+
+            const savedCase = await response.json();
+
+            setCases((currentCases) => [
+                savedCase,
+                ...currentCases
+            ]);
+        } catch (error) {
+            setError(error.message);
+        }
     }
 
-    //updating
-    function updateCase(updatedCase) {
-        setCases((currentCases) =>
-            currentCases.map((caseItem) =>
-                //if same Id, replace old with new.
-                caseItem.id === updatedCase.id
-                    ? updatedCase
-                    : caseItem
-            )
-        );
+    async function updateCase(updatedCase) {
+        try {
+            const response = await fetch(
+                `${API_URL}/${updatedCase.id}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(updatedCase)
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Case could not be updated.");
+            }
+
+            const savedCase = await response.json();
+
+            setCases((currentCases) =>
+                currentCases.map((caseItem) =>
+                    caseItem.id === savedCase.id
+                        ? savedCase
+                        : caseItem
+                )
+            );
+        } catch (error) {
+            setError(error.message);
+        }
     }
 
-    //deleting
-    function deleteCase(caseId) {
-        setCases((currentCases) =>
-            currentCases.filter(
-                (caseItem) =>
-                    //keep all except the one with the matching id
-                    caseItem.id !== caseId
-            )
-        );
+    async function deleteCase(caseId) {
+        try {
+            const response = await fetch(
+                `${API_URL}/${caseId}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Case could not be deleted.");
+            }
+
+            setCases((currentCases) =>
+                currentCases.filter(
+                    (caseItem) => caseItem.id !== caseId
+                )
+            );
+        } catch (error) {
+            setError(error.message);
+        }
     }
 
     return (
         <div className="app">
-
             <Header />
+
             <main className="site-main">
-                <Routes>
-                    <Route
-                        path="/"
-                        element={
-                            <HomePage
-                                cases={cases}
-                            />
-                        }
-                    />
-                    <Route
-                        path="/cases"
-                        element={
-                            <CasesPage
-                                cases={cases}
-                                onAddCase={addCase}
-                                onUpdateCase={updateCase}
-                                onDeleteCase={deleteCase}
-                            />
-                        }
-                    />
-                    <Route
-                        path="/cases/:caseId"
-                        element={
-                            <CaseDetailsPage
-                                cases={cases}
-                                onUpdateCase={updateCase}
-                                onDeleteCase={deleteCase}
-                            />
-                        }
-                    />
-                    <Route
-                        path="/about"
-                        element={
-                            <AboutPage />
-                        }
-                    />
-                    <Route
-                        path="*"
-                        element={
-                            <Navigate
-                                to="/"
-                                replace
-                            />
-                        }
-                    />
+                {isLoading && <p>Loading cases...</p>}
 
-                </Routes>
+                {error && (
+                    <p className="field-error">
+                        {error}
+                    </p>
+                )}
+
+                {!isLoading && (
+                    <Routes>
+                        <Route
+                            path="/"
+                            element={
+                                <HomePage cases={cases} />
+                            }
+                        />
+
+                        <Route
+                            path="/cases"
+                            element={
+                                <CasesPage
+                                    cases={cases}
+                                    onAddCase={addCase}
+                                    onUpdateCase={updateCase}
+                                    onDeleteCase={deleteCase}
+                                />
+                            }
+                        />
+
+                        <Route
+                            path="/cases/:caseId"
+                            element={
+                                <CaseDetailsPage
+                                    cases={cases}
+                                    onUpdateCase={updateCase}
+                                    onDeleteCase={deleteCase}
+                                />
+                            }
+                        />
+
+                        <Route
+                            path="/about"
+                            element={<AboutPage />}
+                        />
+
+                        <Route
+                            path="*"
+                            element={
+                                <Navigate to="/" replace />
+                            }
+                        />
+                    </Routes>
+                )}
             </main>
-            <Footer />
 
+            <Footer />
         </div>
     );
 }

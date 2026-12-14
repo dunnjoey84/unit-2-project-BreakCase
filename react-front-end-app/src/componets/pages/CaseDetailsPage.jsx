@@ -1,45 +1,34 @@
-//imports!
-//useNavigate lets us move
-//useParams for id in the URL
 import { Link, useNavigate, useParams } from "react-router";
-
-//useState for modal
 import { useState } from "react";
 
-//UI components
 import Button from "../ui/Button";
 import Modal from "../ui/Modal";
 import StatusBadge from "../ui/StatusBadge";
-
-//Case form for editing cases
 import CaseForm from "../cases/CaseForm";
 
-//Creates detail page
-export default function CaseDetailsPage({ cases, onUpdateCase, onDeleteCase }) {
-    //Case ID for URL
+export default function CaseDetailsPage({
+    cases,
+    onUpdateCase,
+    onDeleteCase
+}) {
     const { caseId } = useParams();
-    //navigation
     const navigate = useNavigate();
-//Editing Modal
-    const [isEditing, setIsEditing] =
-        useState(false);
 
-    //finds the case that matches URL ID
+    const [isEditing, setIsEditing] = useState(false);
+
     const caseItem = cases.find(
-        (item) => item.id === caseId
+        (item) => String(item.id) === caseId
     );
 
-    //no matches
     if (!caseItem) {
         return (
             <>
-                <h1>
-                    Not Found
-                </h1>
+                <h1>Not Found</h1>
 
                 <p>
-                    BreakCase doesnt know about this case, you could add it!
+                    BreakCase does not know about this case.
                 </p>
+
                 <Link
                     className="button button-primary"
                     to="/cases"
@@ -50,18 +39,13 @@ export default function CaseDetailsPage({ cases, onUpdateCase, onDeleteCase }) {
         );
     }
 
-    //Deleteing
-    function handleDelete() {
-        //confirms
+    async function handleDelete() {
         const confirmed = window.confirm(
-            "Delete?"
+            "Delete this case?"
         );
 
-        //if yes then...
         if (confirmed) {
-            onDeleteCase(caseItem.id);
-
-            //done deleting, goes back.
+            await onDeleteCase(caseItem.id);
             navigate("/cases");
         }
     }
@@ -76,7 +60,6 @@ export default function CaseDetailsPage({ cases, onUpdateCase, onDeleteCase }) {
             </Link>
 
             <div className="detail-header">
-
                 <div>
                     <div className="detail-meta">
                         <StatusBadge
@@ -88,9 +71,7 @@ export default function CaseDetailsPage({ cases, onUpdateCase, onDeleteCase }) {
                         </span>
                     </div>
 
-                    <h1>
-                        {caseItem.title}
-                    </h1>  
+                    <h1>{caseItem.title}</h1>
 
                     <p className="muted">
                         {caseItem.location}
@@ -100,7 +81,6 @@ export default function CaseDetailsPage({ cases, onUpdateCase, onDeleteCase }) {
                 </div>
 
                 <div className="detail-actions">
-
                     <Button
                         onClick={() =>
                             setIsEditing(true)
@@ -119,21 +99,13 @@ export default function CaseDetailsPage({ cases, onUpdateCase, onDeleteCase }) {
             </div>
 
             <div className="detail-grid">
-
                 <article className="detail-panel">
-                    <h2>
-                        Summary
-                    </h2>
-
-                    <p>
-                        {caseItem.summary}
-                    </p>
+                    <h2>Summary</h2>
+                    <p>{caseItem.summary}</p>
                 </article>
 
                 <article className="detail-panel">
-                    <h2>
-                        Research Notes
-                    </h2>
+                    <h2>Research Notes</h2>
 
                     <p>
                         {caseItem.notes ||
@@ -142,22 +114,17 @@ export default function CaseDetailsPage({ cases, onUpdateCase, onDeleteCase }) {
                 </article>
 
                 <article className="detail-panel">
-                    <h2>
-                        Tags
-                    </h2>
+                    <h2>Tags</h2>
 
                     <div className="tag-list">
-
-                        {caseItem.tags.map(
-                            (tag) => (
-                                <span
-                                    className="tag"
-                                    key={tag}
-                                >
-                                    #{tag}
-                                </span>
-                            )
-                        )}
+                        {caseItem.tags.map((tag) => (
+                            <span
+                                className="tag"
+                                key={tag}
+                            >
+                                #{tag}
+                            </span>
+                        ))}
                     </div>
                 </article>
             </div>
@@ -171,14 +138,10 @@ export default function CaseDetailsPage({ cases, onUpdateCase, onDeleteCase }) {
                 >
                     <CaseForm
                         initialCase={caseItem}
-
-                        //updates after editing.
-                        onSubmit={(updatedCase) => {
-                            onUpdateCase(updatedCase);
+                        onSubmit={async (updatedCase) => {
+                            await onUpdateCase(updatedCase);
                             setIsEditing(false);
                         }}
-
-                        //closes modal when cancel
                         onCancel={() =>
                             setIsEditing(false)
                         }
