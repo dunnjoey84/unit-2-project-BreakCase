@@ -1,3 +1,5 @@
+import "./PriorityBadge.css";
+
 export default function PriorityBadge({ priority }) {
     const priorityClass =
         priority.toLowerCase();
