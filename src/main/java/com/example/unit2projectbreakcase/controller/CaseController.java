@@ -2,6 +2,7 @@ package com.example.unit2projectbreakcase.controller;
 
 import com.example.unit2projectbreakcase.data.CaseRepository;
 import com.example.unit2projectbreakcase.model.Case;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -37,14 +38,14 @@ public class CaseController {
     }
 
     @PostMapping
-    public Case addCase(@RequestBody Case newCase) {
+    public Case addCase(@Valid @RequestBody Case newCase) {
         return caseRepository.save(newCase);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Case> updateCase(
             @PathVariable Integer id,
-            @RequestBody Case updatedCase) {
+            @Valid @RequestBody Case updatedCase) {
 
         if (!caseRepository.existsById(id)) {
             return ResponseEntity.notFound().build();

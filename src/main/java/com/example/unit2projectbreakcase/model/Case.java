@@ -1,11 +1,14 @@
 package com.example.unit2projectbreakcase.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,12 +21,28 @@ public class Case {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @NotBlank
+    @Size(min = 3)
     private String title;
+
+    @NotBlank
     private String location;
+
+    @NotBlank
     private String date;
+
+    @NotBlank
     private String status;
+
+    @NotBlank
     private String category;
+
+    @NotBlank
+    @Size(min = 10)
+    @Column(columnDefinition = "TEXT")
     private String summary;
+
+    @Column(columnDefinition = "TEXT")
     private String notes;
 
     @ElementCollection
