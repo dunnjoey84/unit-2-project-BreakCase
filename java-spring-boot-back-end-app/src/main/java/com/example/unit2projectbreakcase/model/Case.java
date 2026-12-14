@@ -1,11 +1,14 @@
 package com.example.unit2projectbreakcase.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -50,6 +53,15 @@ public class Case {
 
     @ElementCollection
     private List<String> tags = new ArrayList<>();
+
+    @OneToMany(
+            mappedBy = "caseItem",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    @JsonIgnore
+    private List<Suspect> suspects =
+            new ArrayList<>();
 
     public Case() {
     }
@@ -132,5 +144,15 @@ public class Case {
 
     public void setTags(List<String> tags) {
         this.tags = tags;
+    }
+
+    public List<Suspect> getSuspects() {
+        return suspects;
+    }
+
+    public void setSuspects(
+            List<Suspect> suspects) {
+
+        this.suspects = suspects;
     }
 }
