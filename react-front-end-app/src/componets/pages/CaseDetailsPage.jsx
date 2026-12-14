@@ -6,6 +6,7 @@ import Modal from "../ui/Modal";
 import StatusBadge from "../ui/StatusBadge";
 import PriorityBadge from "../ui/PriorityBadge";
 import CaseForm from "../cases/CaseForm";
+import SuspectSection from "../suspects/SuspectSection";
 
 export default function CaseDetailsPage({
     cases,
@@ -15,7 +16,8 @@ export default function CaseDetailsPage({
     const { caseId } = useParams();
     const navigate = useNavigate();
 
-    const [isEditing, setIsEditing] = useState(false);
+    const [isEditing, setIsEditing] =
+        useState(false);
 
     const caseItem = cases.find(
         (item) => String(item.id) === caseId
@@ -106,6 +108,7 @@ export default function CaseDetailsPage({
             <div className="detail-grid">
                 <article className="detail-panel">
                     <h2>Summary</h2>
+
                     <p>{caseItem.summary}</p>
                 </article>
 
@@ -134,6 +137,10 @@ export default function CaseDetailsPage({
                 </article>
             </div>
 
+            <SuspectSection
+                caseId={caseItem.id}
+            />
+
             {isEditing && (
                 <Modal
                     title="Edit Case"
@@ -143,8 +150,12 @@ export default function CaseDetailsPage({
                 >
                     <CaseForm
                         initialCase={caseItem}
-                        onSubmit={async (updatedCase) => {
-                            await onUpdateCase(updatedCase);
+                        onSubmit={async (
+                            updatedCase
+                        ) => {
+                            await onUpdateCase(
+                                updatedCase
+                            );
                             setIsEditing(false);
                         }}
                         onCancel={() =>
