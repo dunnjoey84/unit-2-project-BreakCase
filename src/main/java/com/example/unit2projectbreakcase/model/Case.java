@@ -1,10 +1,14 @@
 package com.example.unit2projectbreakcase.model;
 
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "cases")
@@ -21,7 +25,9 @@ public class Case {
     private String category;
     private String summary;
     private String notes;
-    private String tags;
+
+    @ElementCollection
+    private List<String> tags = new ArrayList<>();
 
     public Case() {
     }
@@ -90,11 +96,11 @@ public class Case {
         this.notes = notes;
     }
 
-    public String getTags() {
+    public List<String> getTags() {
         return tags;
     }
 
-    public void setTags(String tags) {
+    public void setTags(List<String> tags) {
         this.tags = tags;
     }
 }
