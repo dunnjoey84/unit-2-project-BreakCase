@@ -4,6 +4,7 @@ import { useState } from "react";
 import Button from "../ui/Button";
 import Modal from "../ui/Modal";
 import StatusBadge from "../ui/StatusBadge";
+import PriorityBadge from "../ui/PriorityBadge";
 import CaseForm from "../cases/CaseForm";
 
 export default function CaseDetailsPage({
@@ -64,6 +65,10 @@ export default function CaseDetailsPage({
                     <div className="detail-meta">
                         <StatusBadge
                             status={caseItem.status}
+                        />
+
+                        <PriorityBadge
+                            priority={caseItem.priority}
                         />
 
                         <span>
