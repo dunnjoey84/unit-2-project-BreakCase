@@ -1,94 +1,76 @@
-///importing
 import { useState } from "react";
 import Button from "../ui/Button";
 
-//empty starter form
 const initialForm = {
     title: "",
     location: "",
     date: "",
     status: "",
     category: "",
+    priority: "",
     summary: "",
     notes: "",
     tags: ""
 };
 
-//checks all fields are filled
 function validate(form) {
-
-    //empty object for errors (like a bad cookie jar)
     const errors = {};
 
-    //case title is at least 3 characters with a trim so its not ugly
     if (form.title.trim().length < 3) {
         errors.title = "Enter at least 3 characters.";
     }
 
-    //location needed
     if (!form.location.trim()) {
         errors.location = "Location is needed.";
     }
 
-    //date needed
     if (!form.date) {
         errors.date = "Choose a case date.";
     }
 
-    //status needed
     if (!form.status) {
-        errors.status = "Status?";
+        errors.status = "Choose a status.";
     }
 
-    //category needed
     if (!form.category) {
-        errors.category = "What type of case is this?";
+        errors.category = "Choose a category.";
     }
 
-    //summary minimum
+    if (!form.priority) {
+        errors.priority = "Choose a priority.";
+    }
+
     if (form.summary.trim().length < 10) {
         errors.summary = "Summary must be at least 10 characters.";
     }
 
-    //returns the uhohs
     return errors;
 }
 
-//create the case form, empty form, what to do on submit, what to do on cancel
 export default function CaseForm({
     initialCase,
     onSubmit,
     onCancel
 }) {
-
-    //allows you to change the form (the ? check to see if the form has a value, and if it doesnt it returns the starting form)
     const [form, setForm] = useState(
         initialCase
             ? {
                 ...initialCase,
-
-                //changes tags to string to show in input
                 tags: initialCase.tags.join(", ")
             }
             : initialForm
     );
 
-    //errors
     const [errors, setErrors] = useState({});
 
-    //change handler, gets the change and updates the part of the form that was changed.
     function handleChange(event) {
-
-        //gets the change
         const { name, value } = event.target;
 
-        //updates
         setForm((current) => ({
             ...current,
             [name]: value
         }));
 
-        //if error on update, clears it
         if (errors[name]) {
             setErrors((current) => ({
                 ...current,
@@ -97,33 +79,22 @@ export default function CaseForm({
         }
     }
 
-    //Submit
     function handleSubmit(event) {
-
-        //I dont want a refresh
         event.preventDefault();
 
-        //This checks if you messed up. sends new form to validation function
         const validationErrors = validate(form);
 
-        //Checks if at least one problem was found, object.keys makes the errors into an array, and if there is at least one (.lenght > 0)
-        //the return then stops form if errors are found
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return;
         }
 
-        //if no errors, submits, ...form copies  
         onSubmit({
             ...form,
-
-            //removes extra spaces
             title: form.title.trim(),
             location: form.location.trim(),
             summary: form.summary.trim(),
             notes: form.notes.trim(),
-
-            //turns the tags from string to array. Split seperates commas, map goes through and trims each tag, and boolean gets rid of empty
             tags: form.tags
                 .split(",")
                 .map((tag) => tag.trim())
@@ -136,7 +107,6 @@ export default function CaseForm({
             className="form-grid"
             onSubmit={handleSubmit}
         >
-
             <label>
                 Case title
 
@@ -257,6 +227,38 @@ export default function CaseForm({
             </label>
 
             <label>
+                Priority
+
+                <select
+                    name="priority"
+                    value={form.priority}
+                    onChange={handleChange}
+                >
+                    <option value="">
+                        Choose a priority
+                    </option>
+
+                    <option value="Low">
+                        Low
+                    </option>
+
+                    <option value="Medium">
+                        Medium
+                    </option>
+
+                    <option value="High">
+                        High
+                    </option>
+                </select>
+
+                {errors.priority && (
+                    <span className="field-error">
+                        {errors.priority}
+                    </span>
+                )}
+            </label>
+
+            <label>
                 Tags
 
                 <input
@@ -298,7 +300,6 @@ export default function CaseForm({
             </label>
 
             <div className="form-actions">
-
                 <Button type="submit">
                     {initialCase
                         ? "Save Changes"
@@ -313,7 +314,6 @@ export default function CaseForm({
                         Cancel
                     </Button>
                 )}
-
             </div>
         </form>
     );

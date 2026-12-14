@@ -1,0 +1,42 @@
+.priority-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.03rem;
+    white-space: nowrap;
+}
+
+.priority-low {
+    color: #14532d;
+    background-color: #dcfce7;
+    border-color: #86efac;
+}
+
+.priority-medium {
+    color: #78350f;
+    background-color: #fef3c7;
+    border-color: #fcd34d;
+}
+
+.priority-high {
+    color: #7f1d1d;
+    background-color: #fee2e2;
+    border-color: #fca5a5;
+}
+
+.case-card-top,
+.detail-meta {
+    flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+    .priority-badge {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.68rem;
+    }
+}
