@@ -34,7 +34,9 @@ export default function AboutPage() {
                         <li>Delete cases</li>
                         <li>Search cases</li>
                         <li>Filter cases</li>
-                        <li>Store info locally, cause I dunno backend stuff yet</li>
+                        <li>Set a priority for each case</li>
+                        <li>Add, edit, and delete suspects connected to a case</li>
+                        <li>Save everything in a database</li>
                     </ul>
                 </article>
 
@@ -60,8 +62,9 @@ export default function AboutPage() {
                     </h2>
 
                     <p>
-                        Cases records are stored locally because I have pretty much no knowledge of backend development....Yet. I also really
-                        hope I remember to come change this in unit 2.
+                        Case and suspect records are now stored in a MySQL database. The React front end sends requests to the Spring Boot
+                        back end, which handles the information and saves it. This means everything stays saved even after refreshing or
+                        closing the browser.
                     </p>
                 </article>
 
@@ -71,8 +74,8 @@ export default function AboutPage() {
                     </h2>
 
                     <p>
-                        The main goal I have for this app is going to be applied in unit 2, which is back end development. until then all 
-                        features will be locally stored, but will "work" as if they had backend support.
+                        My main goal was to turn the original front end project into a full-stack application with an actual back end and
+                        database. BreakCase can now create, read, update, and delete cases and suspects without relying on local storage.
                     </p>
                 </article>
 
