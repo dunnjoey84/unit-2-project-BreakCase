@@ -18,6 +18,8 @@ export default function CaseDetailsPage({
 
     const [isEditing, setIsEditing] =
         useState(false);
+    const [isDeleteOpen, setIsDeleteOpen] =
+        useState(false);
 
     const caseItem = cases.find(
         (item) => String(item.id) === caseId
@@ -42,15 +44,10 @@ export default function CaseDetailsPage({
         );
     }
 
-    async function handleDelete() {
-        const confirmed = window.confirm(
-            "Delete this case?"
-        );
-
-        if (confirmed) {
-            await onDeleteCase(caseItem.id);
-            navigate("/cases");
-        }
+    async function confirmDelete() {
+        await onDeleteCase(caseItem.id);
+        setIsDeleteOpen(false);
+        navigate("/cases");
     }
 
     return (
@@ -98,7 +95,9 @@ export default function CaseDetailsPage({
 
                     <Button
                         variant="danger"
-                        onClick={handleDelete}
+                        onClick={() =>
+                            setIsDeleteOpen(true)
+                        }
                     >
                         Delete
                     </Button>
@@ -162,6 +161,43 @@ export default function CaseDetailsPage({
                             setIsEditing(false)
                         }
                     />
+                </Modal>
+            )}
+
+            {isDeleteOpen && (
+                <Modal
+                    title="Delete Case"
+                    onClose={() =>
+                        setIsDeleteOpen(false)
+                    }
+                >
+                    <p>
+                        Delete {caseItem.title}?
+                    </p>
+
+                    <p className="muted">
+                        This will also delete every
+                        suspect connected to this
+                        case.
+                    </p>
+
+                    <div className="form-actions">
+                        <Button
+                            variant="danger"
+                            onClick={confirmDelete}
+                        >
+                            Delete
+                        </Button>
+
+                        <Button
+                            variant="secondary"
+                            onClick={() =>
+                                setIsDeleteOpen(false)
+                            }
+                        >
+                            Cancel
+                        </Button>
+                    </div>
                 </Modal>
             )}
         </>
