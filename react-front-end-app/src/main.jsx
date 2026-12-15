@@ -6,6 +6,7 @@ import App from "./App.jsx";
 
 import "./index.css";
 import "./animations.css";
+import "./suspects.css";
 
 createRoot(
     document.getElementById("root")
