@@ -9,6 +9,7 @@ import "./animations.css";
 import "./suspects.css";
 import "./hero-visual.css";
 import "./focus.css";
+import "./polish.css";
 
 createRoot(
     document.getElementById("root")
