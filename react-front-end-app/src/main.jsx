@@ -7,6 +7,8 @@ import App from "./App.jsx";
 import "./index.css";
 import "./animations.css";
 import "./suspects.css";
+import "./hero-visual.css";
+import "./focus.css";
 
 createRoot(
     document.getElementById("root")
